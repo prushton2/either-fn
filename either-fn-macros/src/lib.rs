@@ -1,8 +1,10 @@
 mod helpers;
 
+use std::hash::{DefaultHasher, Hasher};
+
 use proc_macro::TokenStream;
 use quote::{ToTokens, quote};
-use syn::{Ident, Item, Token, Type, parse_macro_input, punctuated::Punctuated};
+use syn::{Expr, Ident, Item, Token, Type, parse::ParseStream, parse_macro_input, punctuated::Punctuated};
 
 #[proc_macro_attribute]
 pub fn gen_either(attr: TokenStream, stream: TokenStream) -> TokenStream {
@@ -46,38 +48,61 @@ pub fn gen_either(attr: TokenStream, stream: TokenStream) -> TokenStream {
 
 #[proc_macro]
 pub fn use_either(input: TokenStream) -> TokenStream {
-    let mut stream = parse_macro_input!(input with Punctuated::<Item, Token![,]>::parse_terminated).into_iter();
+    fn parser(stream: ParseStream) -> syn::Result<(Ident, Vec<Type>, Expr)> {
+        fn is_last_group(input: ParseStream) -> bool {
+            let fork = input.fork();
+            fork.parse::<proc_macro2::Group>().is_ok() && fork.is_empty()
+        }
 
-    let function = stream.next().expect("Missing function name in use_either!");
-    let parameters = stream.next_back().expect("Missing function parameters in use_either!");
-    let types = stream.collect::<Vec<Item>>();
-    let types = types.iter().map(|e| sanitize_type(&e.to_token_stream().to_string())).collect::<Vec<String>>();
-    
-    if types.len() == 0 {
-        panic!("Missing types in use_either!");
+        let function: Ident = stream.parse()?;
+        let _ = stream.parse::<Token![,]>();
+        
+        let mut types: Vec<Type> = vec![];
+        
+        while !is_last_group(stream) {
+            types.push(stream.parse()?);
+            let _ = stream.parse::<Token![,]>();
+        }
+
+        let args: Expr = stream.parse()?;
+
+        syn::Result::Ok((function, types, args))
     }
 
-    quote! { 7 }.into()
+    let (function, types, args) = parse_macro_input!(input with parser);
+    
+    let types: Vec<String> = types.into_iter().map(|e| sanitize_type(&e.to_token_stream().to_string())).collect::<Vec<String>>();
+    let function = Ident::new(
+        &format!("{}{}", function.to_token_stream().to_string(), types.join("")),
+        function.span()
+    );
+
+    quote! { #function #args }.into()
 
 }
 
 // Sanitize type must satisfy sanitize_type(a) + sanitize_type(b) = sanitize_type(a + b) where + is appending strings
 // TODO: replace .to_ascii_lowercase() with something that wont let the types collide
 fn sanitize_type(name: &str) -> String {
-    String::from(name)
-        .to_ascii_lowercase()
-        .replace("&", "_00")
-        .replace("'", "_01")
-        .replace("<", "_02")
-        .replace(">", "_03")
-        .replace("[", "_04")
-        .replace("]", "_05")
-        .replace("(", "_06")
-        .replace(")", "_07")
-        .replace("{", "_08")
-        .replace("}", "_09")
-        .replace(":", "_10")
-        .replace("+", "_11")
-        .replace("=", "_12")
-        .replace(" ", "")
+    let mut hasher = DefaultHasher::new();
+    hasher.write(name.as_bytes());
+    let mut s = hasher.finish().to_string();
+    s.push('_');
+    s
+    // String::from(name)
+    //     .to_ascii_lowercase()
+    //     .replace("&", "_00")
+    //     .replace("'", "_01")
+    //     .replace("<", "_02")
+    //     .replace(">", "_03")
+    //     .replace("[", "_04")
+    //     .replace("]", "_05")
+    //     .replace("(", "_06")
+    //     .replace(")", "_07")
+    //     .replace("{", "_08")
+    //     .replace("}", "_09")
+    //     .replace(":", "_10")
+    //     .replace("+", "_11")
+    //     .replace("=", "_12")
+    //     .replace(" ", "")
 }

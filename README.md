@@ -12,7 +12,7 @@ either = { git = "https://github.com/prushton2/either-rs", package = "either" }
 An example of a function that uses both is below.
 
 ```
-use either::{gen_either, use_either};
+use either_fn::{gen_either, use_either};
 
 #[gen_either(T, i32, i64)]
 fn sum(a: T, b: T) -> T {
@@ -40,10 +40,10 @@ assert_eq!(sumi64(2_147_483_647, 32_769), 2147516416);
 This can also be done with references and lifetimes
 
 ```
-use either::{gen_either, use_either};
+use either_fn::{gen_either, use_either};
 
 #[gen_either(T, &'a String, &'static str)]
-fn return_longest(a: T, b: T) -> T {
+fn return_longest<'a>(a: T, b: T) -> T {
     if a.len() > b.len() {
         a
     } else {
@@ -67,7 +67,7 @@ fn main() {
 ## Complex Types and Custom Names
 The crate also supports complex types like Vectors, any number of candidates, and using another symbol than T
 ```
-use either::{gen_either, use_either};
+use either_fn::{gen_either, use_either};
 
 #[gen_either(SomeGoofyLongName, Vec<i64>, Vec<i32>, Vec<char>)]
 fn concat(base: &mut SomeGoofyLongName, extension: SomeGoofyLongName) {
@@ -84,7 +84,7 @@ fn main() {
 ## Stacking
 You can also stack multiple [gen_either]s on one function. For [use_either], specify the types in the same order you specified them in [gen_either], and separate them with a space.
 ```
-use either::{gen_either, use_either};
+use either_fn::{gen_either, use_either};
 
 #[gen_either(T, i32, i64)]
 #[gen_either(U, i8, u8)]
@@ -97,7 +97,7 @@ assert_eq!(use_either!(double_add, i32 u8, (255, 255, 100, 100)), (510, 200));
 ## Nesting
 If you really want, you can nest a [gen_either] inside another [gen_either]
 ```
-use either::{gen_either, use_either};
+use either_fn::{gen_either, use_either};
 
 #[gen_either(T, i32, i64)]
 #[gen_either(U, Vec<T>, [T])]
