@@ -4,8 +4,11 @@ A rust macro allowing you to let a function take in multiple types. Read the doc
 
 # Import
 ```toml
-either = { git = "https://github.com/prushton2/either-rs", package = "either" }
+either-fn = { git = "https://github.com/prushton2/either-rs", package = "either-fn" }
 ```
+
+# Motivation
+Since functions like [abs](i32::abs()) arent a trait, there is no easy way to allow 'any value that has the .abs() function' into a function. Although this is a narrow problem, having run into it too many times on my own, I decided to make this crate.
 
 # Demo
 `either` comes with two macros: [gen_either] and [use_either].
@@ -82,7 +85,7 @@ fn main() {
 
 ```
 ## Stacking
-You can also stack multiple [gen_either]s on one function. For [use_either], specify the types in the same order you specified them in [gen_either], and separate them with a space.
+You can also stack multiple [gen_either]s on one function. For [use_either], specify the types in the same order you specified them in [gen_either], and separate them with a comma.
 ```
 use either_fn::{gen_either, use_either};
 
@@ -92,7 +95,7 @@ fn double_add(a: T, b: T, c: U, d: U) -> (T, U) {
     (a+b, c+d)
 }
 
-assert_eq!(use_either!(double_add, i32 u8, (255, 255, 100, 100)), (510, 200));
+assert_eq!(use_either!(double_add, i32, u8, (255, 255, 100, 100)), (510, 200));
 ```
 ## Nesting
 If you really want, you can nest a [gen_either] inside another [gen_either]
