@@ -67,7 +67,7 @@ fn stack_types() {
     }
 
     assert_eq!(
-        use_either!(double_add, i32 u8, (255, 255, 100, 100)),
+        use_either!(double_add, i32, u8, (255, 255, 100, 100)),
         (510, 200)
     );
 }
@@ -83,8 +83,8 @@ fn stack_into_types() {
     let mut vec: Vec<i32> = vec![12, 24];
     let mut arr: [i64; 2] = [48, 64];
 
-    use_either!(add_to_first, i32 Vec<i32>, (&mut vec, 7));
-    use_either!(add_to_first, i64[i64], (&mut arr, 2));
+    use_either!(add_to_first, i32, Vec<i32>, (&mut vec, 7));
+    use_either!(add_to_first, i64, [i64], (&mut arr, 2));
 
     assert_eq!(vec[0], 19);
     assert_eq!(vec[1], 24);
@@ -95,7 +95,7 @@ fn stack_into_types() {
 #[test]
 fn lifetimes() {
     #[gen_either(T, &'a String, &'static str)]
-    fn return_longest(a: T, b: T) -> T {
+    fn return_longest<'a>(a: T, b: T) -> T {
         if a.len() > b.len() { a } else { b }
     }
 
