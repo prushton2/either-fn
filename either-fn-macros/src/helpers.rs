@@ -1,7 +1,7 @@
 use proc_macro2::{Delimiter, Group, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::visit_mut::{self, VisitMut};
-use syn::{ItemFn, Meta, ReturnType, Type};
+use syn::{Attribute, ItemFn, Meta, ReturnType, Type};
 
 pub(crate) fn replace_type(function: ItemFn, from: &str, to: &Type) -> ItemFn {
     let mut function = function;
@@ -64,4 +64,20 @@ impl VisitMut for Replace<'_> {
         }
         visit_mut::visit_type_mut(self, i);
     }
+}
+
+pub(crate) fn insert_macro_if_not_exists(mut function: ItemFn, attribute: Attribute) -> ItemFn {
+    let mut has_attr = false;
+    for attr in &function.attrs {
+        if attr.to_token_stream().to_string() == attribute.to_token_stream().to_string() {
+            has_attr = true;
+            break;
+        }
+    }
+
+    if !has_attr {
+        function.attrs.push(attribute);
+    }
+
+    function
 }
