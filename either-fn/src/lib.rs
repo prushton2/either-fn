@@ -1,7 +1,6 @@
 #![doc = include_str!("../../README.md")]
 mod tests;
 
-
 /// This macro is used to generate duplicate functions for each specified type, allowing easy declarations of a similar function that may accept multiple different types. Attach [gen_either] to a function as follows
 /// ```
 /// use either_fn::gen_either;
@@ -17,7 +16,7 @@ mod tests;
 /// The first argument dictates symbol in the function to replace, and all following arguments are candidates to replace the first symbol. This macro expands to create identical functions for each type, below is an expanded example of the above function
 /// ```
 /// use std::collections::HashSet;
-/// 
+///
 /// #[doc(hidden)]
 /// #[allow(unused)]
 /// #[deprecated(
@@ -156,12 +155,12 @@ pub use either_fn_macros::gen_either;
 /// fn main() {
 ///    let mut set: HashSet<i32> = [].into();
 ///    let values: Vec<i32> = vec![-32, 22, 58, -42];
-/// 
+///
 ///    {
 ///        #[allow(deprecated)]
 ///        insert_abs_val_into_hashset13193093738944470135_(&mut set, &values)
 ///    };
-/// 
+///
 ///     assert!(set.contains(&32));
 ///     assert!(set.contains(&22));
 ///     assert!(set.contains(&58));
