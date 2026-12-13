@@ -1,6 +1,6 @@
 # either
 
-A rust macro allowing you to let a function take in multiple types. Read the documentation [here](https://prushton2.github.io/either-rs)
+A rust macro allowing you to let a function take in multiple types. Read the documentation [here](https://prushton2.github.io/either-fn)
 
 # Import
 ```toml
