@@ -8,18 +8,18 @@ pub(crate) fn replace_type(function: ItemFn, from: &str, to: &Type) -> ItemFn {
     let mut replace: Replace = Replace { from, to };
 
     for fn_arg in &mut function.sig.inputs {
-        replace.visit_fn_arg_mut(fn_arg);        
+        replace.visit_fn_arg_mut(fn_arg);
     }
-    
-    match &mut function.sig.output {
-        ReturnType::Type(_, ty) => replace.visit_type_mut(ty),
-        _ => {}
+
+    if let ReturnType::Type(_, ty) = &mut function.sig.output {
+        replace.visit_type_mut(ty);
     }
 
     // Attribute arguments aren't parsed by syn, so walk their raw tokens (recursing into nested groups like `#[foo(bar(T))]`)
     for attr in &mut function.attrs {
         if let Meta::List(meta_list) = &mut attr.meta {
-            meta_list.tokens = replace_token_stream(std::mem::take(&mut meta_list.tokens), from, to);
+            meta_list.tokens =
+                replace_token_stream(std::mem::take(&mut meta_list.tokens), from, to);
         }
     }
 
@@ -41,8 +41,10 @@ fn replace_token_stream(stream: TokenStream, from: &str, to: &Type) -> TokenStre
                 TokenTree::Group(group)
             }
             TokenTree::Group(group) => {
-                let mut new_group =
-                    Group::new(group.delimiter(), replace_token_stream(group.stream(), from, to));
+                let mut new_group = Group::new(
+                    group.delimiter(),
+                    replace_token_stream(group.stream(), from, to),
+                );
                 new_group.set_span(group.span());
                 TokenTree::Group(new_group)
             }
@@ -53,12 +55,15 @@ fn replace_token_stream(stream: TokenStream, from: &str, to: &Type) -> TokenStre
 
 struct Replace<'a> {
     from: &'a str,
-    to: &'a Type
+    to: &'a Type,
 }
 
 impl VisitMut for Replace<'_> {
     fn visit_type_mut(&mut self, i: &mut syn::Type) {
-        if let Type::Path(p) = i && p.qself.is_none() && p.path.is_ident(self.from) {
+        if let Type::Path(p) = i
+            && p.qself.is_none()
+            && p.path.is_ident(self.from)
+        {
             *i = self.to.clone();
             return;
         }
